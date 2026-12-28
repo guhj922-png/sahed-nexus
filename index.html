@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0d1b2a">
+<link rel="manifest" href="/manifest.json">
+<title>SAHED NEXUS</title>
+<style>
+:root{--bg:#0d1b2a;--panel:#172a3f;--text:#eef4f8;--mute:#9db1c4;--accent:#f2b84b}
+*{box-sizing:border-box}
+body{margin:0;height:100dvh;display:flex;flex-direction:column;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,"Noto Sans Bengali",sans-serif}
+header,main,form{width:100%;max-width:720px;margin:0 auto;padding:12px 16px}
+header{display:flex;gap:8px;align-items:center}
+h1{margin:0;font-size:1.15rem;flex:1;color:var(--accent)}
+main{flex:1;overflow-y:auto}
+.m{white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 16px}
+.user{background:var(--panel);padding:8px 14px;border-radius:14px;margin-left:15%}
+small{display:block;color:var(--mute)}
+input,textarea,button{font:inherit;color:var(--text);background:var(--panel);border:1px solid #31496a;border-radius:10px;padding:8px 12px}
+header input{width:130px}
+form{display:flex;gap:8px;flex-wrap:wrap}
+textarea{flex:1;resize:none;min-width:0}
+button{cursor:pointer}
+#send{background:var(--accent);color:var(--bg);border:0}
+button:disabled{opacity:.5}
+label{width:100%;color:var(--mute)}
+:focus-visible{outline:2px solid var(--accent)}
+</style>
+</head>
+<body>
+<header>
+  <h1>SAHED NEXUS</h1>
+  <input id="pw" type="password" placeholder="Password" aria-label="Password">
+  <button id="clear" type="button">New chat</button>
+</header>
+<main id="log" aria-live="polite"><p class="m">Password diye apnar proshno likhun.</p></main>
+<form id="f">
+  <textarea id="q" rows="2" placeholder="Likhun..." aria-label="Message"></textarea>
+  <button id="send">Send</button>
+  <label><input id="all" type="checkbox"> Sob model er uttor miliye dao</label>
+</form>
+<script>
+const $ = id => document.getElementById(id);
+let history = [];
+function show(text, cls, note) {
+  const p = document.createElement("p");
+  p.className = "m " + cls;
+  p.textContent = text;
+  if (note) { const s = document.createElement("small"); s.textContent = note; p.prepend(s); }
+  $("log").append(p);
+  p.scrollIntoView();
+  return p;
+}
+$("clear").onclick = () => { history = []; $("log").replaceChildren(); };
+$("f").onsubmit = async e => {
+  e.preventDefault();
+  const text = $("q").value.trim();
+  if (!text || $("send").disabled) return;
+  show(text, "user");
+  $("q").value = "";
+  $("send").disabled = $("clear").disabled = true;
+  const wait = show("Bhabchi...", "");
+  const next = [...history, {role: "user", content: text}];
+  try {
+    const r = await fetch("/chat", {method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({password: $("pw").value, all: $("all").checked, history: next})});
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error);
+    history = [...next, {role: "assistant", content: d.answer}].slice(-18);
+    show(d.answer, "", d.model);
+  } catch (err) {
+    show(err.message, "", "Error");
+    $("q").value = text;
+  }
+  wait.remove();
+  $("send").disabled = $("clear").disabled = false;
+};
+</script>
+</body>
+</html>
