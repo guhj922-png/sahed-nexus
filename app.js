@@ -9,7 +9,7 @@ const modeSelect = document.getElementById("modeSelect");
 const STORAGE_KEY = "sahed_nexus_history_v2";
 // Vercel ডিপ্লয়ের পর তোমার লাইভ লিংক এখানে বসাবে, যেমন:
 // const API_ENDPOINT = "https://sahed-nexus.vercel.app/api/chat";
-const API_ENDPOINT = "";
+const API_ENDPOINT = "https://sahed-nexus.vercel.app/api/chat";
 
 const GREETING = "আমি সাহেদ এর কর্মকর্তা আপনার যদি কিছু বলার থাকে আমি সবসময় আছি";
 
